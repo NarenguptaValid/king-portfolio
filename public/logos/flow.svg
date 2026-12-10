@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Flow AI</title>
+  <defs>
+    <linearGradient id="flow-gradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="0.52" stop-color="#4F8CFF"/>
+      <stop offset="1" stop-color="#38D6C8"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="5" width="54" height="54" rx="16" fill="#101018"/>
+  <path d="M18 19h17a8 8 0 0 1 0 16H29a8 8 0 0 0 0 16h17" fill="none" stroke="url(#flow-gradient)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M46 19H29a8 8 0 0 0 0 16h6a8 8 0 0 1 0 16" fill="none" stroke="url(#flow-gradient)" stroke-width="7" stroke-linecap="round" opacity=".78"/>
+</svg>
