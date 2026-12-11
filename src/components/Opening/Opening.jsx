@@ -1,3 +1,4 @@
+
 import { Component, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { Environment, Lightformer, Sparkles } from '@react-three/drei';
@@ -16,17 +17,11 @@ import {
 
 import { site } from '../../data/site';
 
-/* ------------------------------------------------------------------ */
-/* helpers                                                             */
-/* ------------------------------------------------------------------ */
-
 const FONT_URL = '/fonts/helvetiker_bold.typeface.json';
 const CAM_Z = 9;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-
 const easeOutQuint = (x) => 1 - Math.pow(1 - x, 5);
-
 const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
 
 const smooth = (a, b, x) => {
@@ -42,10 +37,6 @@ function hasWebGL() {
     return false;
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* error boundary                                                      */
-/* ------------------------------------------------------------------ */
 
 class SceneBoundary extends Component {
   constructor(props) {
@@ -65,10 +56,6 @@ class SceneBoundary extends Component {
     return this.state.failed ? null : this.props.children;
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* chrome material                                                     */
-/* ------------------------------------------------------------------ */
 
 const GLITCH_DECL = /* glsl */ `
 uniform float uTime;
@@ -130,10 +117,6 @@ function useChromeMaterial() {
   return { material, uniforms };
 }
 
-/* ------------------------------------------------------------------ */
-/* environment lighting                                                */
-/* ------------------------------------------------------------------ */
-
 function EnvLights({ rig, animate }) {
   const sweep = useRef(null);
   const warm = useRef(null);
@@ -163,66 +146,25 @@ function EnvLights({ rig, animate }) {
     <>
       <color attach="background" args={['#04050a']} />
 
-      <Lightformer
-        form="rect"
-        intensity={2.4}
-        color="#ffffff"
-        position={[0, 6, 1]}
-        scale={[14, 2.2, 1]}
-      />
-
-      <Lightformer
-        form="rect"
-        intensity={2}
-        color="#ffffff"
-        position={[0, 2, -8]}
-        scale={[16, 6, 1]}
-      />
+      <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[0, 6, 1]} scale={[14, 2.2, 1]} />
+      <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 2, -8]} scale={[16, 6, 1]} />
 
       <group ref={sweep} position={[-30, 0, 0]}>
-        <Lightformer
-          form="rect"
-          intensity={7}
-          color="#ffffff"
-          position={[0, 0, 5]}
-          scale={[1.6, 14, 1]}
-        />
+        <Lightformer form="rect" intensity={7} color="#ffffff" position={[0, 0, 5]} scale={[1.6, 14, 1]} />
       </group>
 
       <group ref={cool} position={[0, 0, 0]}>
-        <Lightformer
-          form="rect"
-          intensity={3}
-          color="#5ee7ff"
-          position={[-8, 1, 2]}
-          scale={[3, 9, 1]}
-        />
+        <Lightformer form="rect" intensity={3} color="#5ee7ff" position={[-8, 1, 2]} scale={[3, 9, 1]} />
       </group>
 
-      <Lightformer
-        form="rect"
-        intensity={3}
-        color="#ff5cd6"
-        position={[8, -1, 3]}
-        scale={[3, 9, 1]}
-      />
+      <Lightformer form="rect" intensity={3} color="#ff5cd6" position={[8, -1, 3]} scale={[3, 9, 1]} />
 
       <group ref={warm} position={[0, 0, 0]}>
-        <Lightformer
-          form="rect"
-          intensity={2}
-          color="#ffb36b"
-          position={[0, -6, 3]}
-          scale={[12, 1.5, 1]}
-        />
+        <Lightformer form="rect" intensity={2} color="#ffb36b" position={[0, -6, 3]} scale={[12, 1.5, 1]} />
       </group>
     </>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* KING wordmark                                                       */
-/* ------------------------------------------------------------------ */
 
 function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady }) {
   const font = useLoader(FontLoader, FONT_URL);
@@ -232,13 +174,7 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
   const meshRefs = useRef([]);
   const startRef = useRef(null);
 
-  const mouse = useRef({
-    x: 0,
-    y: 0,
-    lx: 0,
-    ly: 0,
-    kick: 0,
-  });
+  const mouse = useRef({ x: 0, y: 0, lx: 0, ly: 0, kick: 0 });
 
   const layout = useMemo(() => {
     const opts = {
@@ -259,14 +195,12 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
     const rb = ref.boundingBox;
     const capH = rb.max.y - rb.min.y;
     const yCenter = (rb.min.y + rb.max.y) / 2;
-
     ref.dispose();
 
     const chars = Array.from(brand).filter((ch) => ch.trim());
 
     const items = chars.map((ch) => {
       const g = new TextGeometry(ch, opts);
-
       g.computeBoundingBox();
 
       const b = g.boundingBox;
@@ -282,10 +216,7 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
     });
 
     const gap = 0.1;
-
-    const total =
-      items.reduce((s, it) => s + it.w, 0) +
-      gap * Math.max(0, items.length - 1);
+    const total = items.reduce((s, it) => s + it.w, 0) + gap * Math.max(0, items.length - 1);
 
     let cursor = -total / 2;
 
@@ -294,17 +225,11 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
       cursor += it.w + gap;
     });
 
-    return {
-      items,
-      total: Math.max(total, 0.001),
-      height: Math.max(capH, 0.001),
-    };
+    return { items, total: Math.max(total, 0.001), height: Math.max(capH, 0.001) };
   }, [font, brand]);
 
   useEffect(
-    () => () => {
-      layout.items.forEach((it) => it.g.dispose());
-    },
+    () => () => layout.items.forEach((it) => it.g.dispose()),
     [layout],
   );
 
@@ -316,72 +241,51 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
     const d = Math.min(delta, 0.05);
     const { clock, camera, size } = state;
 
-    if (startRef.current === null) {
-      startRef.current = clock.elapsedTime;
-    }
+    if (startRef.current === null) startRef.current = clock.elapsedTime;
 
     const t = reduced ? 60 : clock.elapsedTime - startRef.current;
     const m = mouse.current;
 
     const tx = reduced ? 0 : pointerRef.current.x;
     const ty = reduced ? 0 : pointerRef.current.y;
-
     const k = 1 - Math.exp(-d * 4);
 
     m.x += (tx - m.x) * k;
     m.y += (ty - m.y) * k;
 
-    const speed =
-      Math.hypot(tx - m.lx, ty - m.ly) / Math.max(d, 0.001);
-
+    const speed = Math.hypot(tx - m.lx, ty - m.ly) / Math.max(d, 0.001);
     m.lx = tx;
     m.ly = ty;
 
     m.kick = Math.min(
       0.45,
-      Math.max(
-        0,
-        m.kick + Math.max(0, speed - 3) * d * 0.3 - d * 0.9,
-      ),
+      Math.max(0, m.kick + Math.max(0, speed - 3) * d * 0.3 - d * 0.9),
     );
 
     const p = reduced ? 0 : clamp01(progress.get());
 
-    const vh =
-      2 *
-      Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
-      CAM_Z;
-
+    const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * CAM_Z;
     const vw = (vh * size.width) / Math.max(size.height, 1);
 
-    const fit = Math.min(
-      (vw * 0.88) / layout.total,
-      (vh * 0.46) / layout.height,
-    );
-
+    const fit = Math.min((vw * 0.88) / layout.total, (vh * 0.46) / layout.height);
     const bob = reduced ? 0 : 1;
 
     let intro = 0;
-
     const items = layout.items;
 
     for (let i = 0; i < items.length; i++) {
       const s = clamp01((t - 0.45 - i * 0.16) / 1.5);
       const e = easeOutQuint(s);
 
-      if (s > 0 && s < 0.4) {
-        intro = Math.max(intro, Math.sin((s / 0.4) * Math.PI));
-      }
+      if (s > 0 && s < 0.4) intro = Math.max(intro, Math.sin((s / 0.4) * Math.PI));
 
       const mesh = meshRefs.current[i];
-
       if (!mesh) continue;
 
       const inv = 1 - e;
       const dir = i % 2 ? 1 : -1;
 
       mesh.visible = s > 0;
-
       mesh.position.set(
         items[i].x * (1 + p * 0.35),
         inv * -0.7 + Math.sin(t * 0.7 + i * 1.3) * 0.012 * e * bob,
@@ -394,21 +298,13 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
         dir * inv * 0.15,
       );
 
-      mesh.scale.set(
-        0.75 + 0.25 * e,
-        0.45 + 0.55 * e,
-        0.75 + 0.25 * e,
-      );
+      mesh.scale.set(0.75 + 0.25 * e, 0.45 + 0.55 * e, 0.75 + 0.25 * e);
     }
 
-    const idle =
-      !reduced && t > 4 && t % 8 > 7.7 ? 0.55 : 0;
+    const idle = !reduced && t > 4 && t % 8 > 7.7 ? 0.55 : 0;
 
     const glitch = clamp01(
-      intro * 0.85 +
-      idle +
-      m.kick +
-      smooth(0.45, 1, p) * 0.7,
+      intro * 0.85 + idle + m.kick + smooth(0.45, 1, p) * 0.7,
     );
 
     uniforms.uGlitch.value = glitch;
@@ -416,25 +312,14 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
 
     const dolly = 1 - easeOutQuart(clamp01(t / 3.4));
 
-    camera.position.set(
-      m.x * 0.55,
-      m.y * 0.28,
-      CAM_Z + dolly * 4.5,
-    );
-
+    camera.position.set(m.x * 0.55, m.y * 0.28, CAM_Z + dolly * 4.5);
     camera.lookAt(0, 0, 0);
 
     const g = groupRef.current;
 
     if (g) {
       g.position.set(0, p * 0.5, p * 4.2);
-
-      g.rotation.set(
-        -m.y * 0.1 - p * 0.35,
-        m.x * 0.22,
-        0,
-      );
-
+      g.rotation.set(-m.y * 0.1 - p * 0.35, m.x * 0.22, 0);
       g.scale.setScalar(fit * (1 + p * 0.2));
     }
 
@@ -466,9 +351,7 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
       {layout.items.map((it, i) => (
         <mesh
           key={`${i}-${it.ch}`}
-          ref={(el) => {
-            meshRefs.current[i] = el;
-          }}
+          ref={(el) => { meshRefs.current[i] = el; }}
           geometry={it.g}
           material={material}
           frustumCulled={false}
@@ -478,10 +361,6 @@ function Wordmark({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady
     </group>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* 3D scene                                                            */
-/* ------------------------------------------------------------------ */
 
 function KingScene({ brand, progress, reduced, pointerRef, rig, fx, fxId, onReady }) {
   return (
@@ -520,20 +399,13 @@ function KingScene({ brand, progress, reduced, pointerRef, rig, fx, fxId, onRead
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* opening section                                                     */
-/* ------------------------------------------------------------------ */
-
-const RING_MASK =
-  'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))';
+const RING_MASK = 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px))';
 
 const ringBase = {
   position: 'absolute',
   borderRadius: '50%',
   pointerEvents: 'none',
 };
-
-/* Open Project gate: easing, font, orbit ring and floating editing icons */
 
 const GATE_EASE = [0.16, 1, 0.3, 1];
 const GATE_EXIT_EASE = [0.76, 0, 0.24, 1];
@@ -543,7 +415,6 @@ const GATE_FONT =
 
 const ORBIT_PATH = 'M 20 200 A 480 112 0 1 1 980 200 A 480 112 0 1 1 20 200';
 
-/* comet trail layers: dash length, stroke width, opacity (all share one head) */
 const COMET_LAYERS = [
   { len: 28, w: 1.2, o: 0.35 },
   { len: 15, w: 2, o: 0.6 },
@@ -577,11 +448,7 @@ function GateIcon({ name }) {
 
   switch (name) {
     case 'play':
-      return (
-        <svg {...common}>
-          <path d="M14 8 L38 24 L14 40 Z" />
-        </svg>
-      );
+      return <svg {...common}><path d="M14 8 L38 24 L14 40 Z" /></svg>;
 
     case 'clapper':
       return (
@@ -641,8 +508,7 @@ function GateIcon({ name }) {
       return (
         <svg {...common} strokeWidth={1.6}>
           {Array.from({ length: 31 }, (_, i) => {
-            const hgt =
-              3 + Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) * 30 + (i % 3) * 1.5;
+            const hgt = 3 + Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) * 30 + (i % 3) * 1.5;
             return <path key={i} d={`M${3 + i * 3} ${20 - hgt / 2} V${20 + hgt / 2}`} />;
           })}
         </svg>
@@ -658,7 +524,6 @@ export function Opening() {
   const reduced = !!useReducedMotion();
 
   const sectionRef = useRef(null);
-  const enterBtnRef = useRef(null);
   const gateCanvasRef = useRef(null);
 
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -677,7 +542,6 @@ export function Opening() {
     setGl(hasWebGL());
   }, []);
 
-  /* lock page scroll while the Open Project screen is up */
   useEffect(() => {
     if (entered) return undefined;
 
@@ -688,7 +552,6 @@ export function Opening() {
 
     body.style.overflow = 'hidden';
     html.style.overflow = 'hidden';
-
     window.scrollTo(0, 0);
 
     return () => {
@@ -697,14 +560,11 @@ export function Opening() {
     };
   }, [entered]);
 
-  /* slow starfield for the Open Project screen (2D canvas, stops once removed) */
   useEffect(() => {
     const canvas = gateCanvasRef.current;
-
     if (!canvas) return undefined;
 
     const ctx = canvas.getContext('2d');
-
     if (!ctx) return undefined;
 
     let raf = 0;
@@ -715,13 +575,11 @@ export function Opening() {
 
     const build = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
       w = canvas.clientWidth;
       h = canvas.clientHeight;
 
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
-
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const count = Math.round(Math.min(240, Math.max(90, (w * h) / 7500)));
@@ -745,7 +603,6 @@ export function Opening() {
 
     const render = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
-
       last = now;
 
       ctx.clearRect(0, 0, w, h);
@@ -771,7 +628,6 @@ export function Opening() {
 
         if (st.glint) {
           const len = 7 + st.r * 5;
-
           ctx.globalAlpha = 0.55 * tw;
           ctx.strokeStyle = '#dbe9ff';
           ctx.lineWidth = 0.8;
@@ -789,21 +645,17 @@ export function Opening() {
 
     const frame = (now) => {
       if (!canvas.isConnected) return;
-
       render(now);
-
       if (!reduced) raf = requestAnimationFrame(frame);
     };
 
     const onResize = () => {
       build();
-
       if (reduced) render(performance.now());
     };
 
     build();
     raf = requestAnimationFrame(frame);
-
     window.addEventListener('resize', onResize);
 
     return () => {
@@ -814,10 +666,7 @@ export function Opening() {
 
   useEffect(() => {
     const el = sectionRef.current;
-
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      return undefined;
-    }
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
 
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
@@ -825,7 +674,6 @@ export function Opening() {
     );
 
     io.observe(el);
-
     return () => io.disconnect();
   }, []);
 
@@ -834,50 +682,17 @@ export function Opening() {
     offset: ['start start', 'end start'],
   });
 
-  const stageOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.7, 1],
-    [1, 1, 0],
-  );
-
-  const stageY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ['0%', '-8%'],
-  );
-
-  const ringsScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [1, 2.6],
-  );
-
-  const ringsOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.8, 1],
-    [1, 0.6, 0],
-  );
-
-  const streakOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.35],
-    [1, 0],
-  );
+  const stageOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 1, 0]);
+  const stageY = useTransform(scrollYProgress, [0, 1], ['0%', '-8%']);
+  const ringsScale = useTransform(scrollYProgress, [0, 1], [1, 2.6]);
+  const ringsOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 0.6, 0]);
+  const streakOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
 
-  const sx = useSpring(mx, {
-    stiffness: 60,
-    damping: 20,
-    mass: 0.6,
-  });
-
-  const sy = useSpring(my, {
-    stiffness: 60,
-    damping: 20,
-    mass: 0.6,
-  });
+  const sx = useSpring(mx, { stiffness: 60, damping: 20, mass: 0.6 });
+  const sy = useSpring(my, { stiffness: 60, damping: 20, mass: 0.6 });
 
   const ringsShiftX = useTransform(sx, [-1, 1], [-22, 22]);
   const ringsShiftY = useTransform(sy, [-1, 1], [14, -14]);
@@ -887,20 +702,11 @@ export function Opening() {
     if (reduced) return;
 
     const r = e.currentTarget.getBoundingClientRect();
-
-    const x = Math.max(
-      -1,
-      Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1),
-    );
-
-    const y = Math.max(
-      -1,
-      Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1)),
-    );
+    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const y = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1)));
 
     pointerRef.current.x = x;
     pointerRef.current.y = y;
-
     mx.set(x);
     my.set(y);
   };
@@ -908,12 +714,10 @@ export function Opening() {
   const onPointerLeave = () => {
     pointerRef.current.x = 0;
     pointerRef.current.y = 0;
-
     mx.set(0);
     my.set(0);
   };
 
-  /* the KING scene (canvas + intro clock) only starts after ENTER */
   const showCanvas = entered && gl === true && !failed;
   const domFallbackVisible = !(showCanvas && ready);
 
@@ -925,19 +729,9 @@ export function Opening() {
       aria-label={`${brand} opening scene`}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      style={{
-        position: 'relative',
-        overflow: 'clip',
-        minHeight: '100svh',
-      }}
+      style={{ position: 'relative', overflow: 'clip', minHeight: '100svh' }}
     >
-      <svg
-        width="0"
-        height="0"
-        style={{ position: 'absolute' }}
-        aria-hidden="true"
-        focusable="false"
-      >
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
         <defs>
           <filter
             id={fxId}
@@ -948,20 +742,15 @@ export function Opening() {
             colorInterpolationFilters="sRGB"
           >
             <feTurbulence
-              ref={(el) => {
-                fx.current.noise = el;
-              }}
+              ref={(el) => { fx.current.noise = el; }}
               type="fractalNoise"
               baseFrequency="0.004 0.28"
               numOctaves="1"
               seed="1"
               result="noise"
             />
-
             <feDisplacementMap
-              ref={(el) => {
-                fx.current.disp = el;
-              }}
+              ref={(el) => { fx.current.disp = el; }}
               in="SourceGraphic"
               in2="noise"
               scale="0"
@@ -969,48 +758,11 @@ export function Opening() {
               yChannelSelector="G"
               result="displaced"
             />
-
-            <feColorMatrix
-              in="displaced"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="chR"
-            />
-
-            <feColorMatrix
-              in="displaced"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="chG"
-            />
-
-            <feColorMatrix
-              in="displaced"
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-              result="chB"
-            />
-
-            <feOffset
-              ref={(el) => {
-                fx.current.offR = el;
-              }}
-              in="chR"
-              dx="0"
-              dy="0"
-              result="chRo"
-            />
-
-            <feOffset
-              ref={(el) => {
-                fx.current.offB = el;
-              }}
-              in="chB"
-              dx="0"
-              dy="0"
-              result="chBo"
-            />
-
+            <feColorMatrix in="displaced" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chR" />
+            <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chG" />
+            <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chB" />
+            <feOffset ref={(el) => { fx.current.offR = el; }} in="chR" dx="0" dy="0" result="chRo" />
+            <feOffset ref={(el) => { fx.current.offB = el; }} in="chB" dx="0" dy="0" result="chBo" />
             <feBlend in="chRo" in2="chG" mode="screen" result="rg" />
             <feBlend in="rg" in2="chBo" mode="screen" />
           </filter>
@@ -1028,33 +780,8 @@ export function Opening() {
           y: reduced ? 0 : stageY,
         }}
       >
-        {/* everything below mounts on ENTER so its entrance animations start then */}
-
         {entered && (
           <>
-            {/* atmospheric background */}
-
-            <motion.div
-              aria-hidden="true"
-              initial={reduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{
-                delay: 1.1,
-                duration: 2.2,
-                ease: 'easeOut',
-              }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                background:
-                  'radial-gradient(ellipse 55% 38% at 50% 52%, rgba(120,160,255,0.16), transparent 70%),' +
-                  'radial-gradient(ellipse 30% 22% at 62% 46%, rgba(255,90,214,0.07), transparent 70%)',
-              }}
-            />
-
-            {/* orbital rings */}
-
             <motion.div
               className="rings"
               aria-hidden="true"
@@ -1079,34 +806,16 @@ export function Opening() {
                   transformPerspective: 1400,
                 }}
               >
-                <span
-                  style={{
-                    ...ringBase,
-                    inset: 0,
-                    border: '1px solid rgba(255,255,255,0.07)',
-                  }}
-                />
-
-                <span
-                  style={{
-                    ...ringBase,
-                    inset: '13%',
-                    border: '1px solid rgba(255,255,255,0.05)',
-                  }}
-                />
+                <span style={{ ...ringBase, inset: 0, border: '1px solid rgba(255,255,255,0.07)' }} />
+                <span style={{ ...ringBase, inset: '13%', border: '1px solid rgba(255,255,255,0.05)' }} />
 
                 <motion.span
                   animate={reduced ? undefined : { rotate: 360 }}
-                  transition={{
-                    duration: 26,
-                    ease: 'linear',
-                    repeat: Infinity,
-                  }}
+                  transition={{ duration: 26, ease: 'linear', repeat: Infinity }}
                   style={{
                     ...ringBase,
                     inset: 0,
-                    background:
-                      'conic-gradient(from 0deg, transparent 0 72%, rgba(190,215,255,0.55) 94%, transparent 100%)',
+                    background: 'conic-gradient(from 0deg, transparent 0 72%, rgba(190,215,255,0.55) 94%, transparent 100%)',
                     WebkitMask: RING_MASK,
                     mask: RING_MASK,
                   }}
@@ -1114,16 +823,11 @@ export function Opening() {
 
                 <motion.span
                   animate={reduced ? undefined : { rotate: -360 }}
-                  transition={{
-                    duration: 38,
-                    ease: 'linear',
-                    repeat: Infinity,
-                  }}
+                  transition={{ duration: 38, ease: 'linear', repeat: Infinity }}
                   style={{
                     ...ringBase,
                     inset: '13%',
-                    background:
-                      'conic-gradient(from 180deg, transparent 0 78%, rgba(255,150,230,0.4) 95%, transparent 100%)',
+                    background: 'conic-gradient(from 180deg, transparent 0 78%, rgba(255,150,230,0.4) 95%, transparent 100%)',
                     WebkitMask: RING_MASK,
                     mask: RING_MASK,
                   }}
@@ -1131,41 +835,21 @@ export function Opening() {
               </motion.div>
             </motion.div>
 
-            {/* WebGL KING wordmark */}
-
             <motion.div
               aria-hidden="true"
               initial={reduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{
-                duration: 0.8,
-                ease: 'easeOut',
-              }}
-              ref={(el) => {
-                fx.current.wrap = el;
-              }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-              }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+              ref={(el) => { fx.current.wrap = el; }}
+              style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
             >
               {showCanvas && (
                 <SceneBoundary onError={() => setFailed(true)}>
                   <Canvas
                     dpr={reduced ? [1, 1.25] : [1, 1.75]}
                     frameloop={inView && !reduced ? 'always' : 'demand'}
-                    gl={{
-                      antialias: true,
-                      alpha: true,
-                      powerPreference: 'high-performance',
-                    }}
-                    camera={{
-                      position: [0, 0, CAM_Z + (reduced ? 0 : 4.5)],
-                      fov: 32,
-                      near: 0.1,
-                      far: 80,
-                    }}
+                    gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+                    camera={{ position: [0, 0, CAM_Z + (reduced ? 0 : 4.5)], fov: 32, near: 0.1, far: 80 }}
                     style={{ pointerEvents: 'none' }}
                     onCreated={({ gl: renderer }) => {
                       renderer.setClearColor(0x000000, 0);
@@ -1187,8 +871,6 @@ export function Opening() {
               )}
             </motion.div>
 
-            {/* anamorphic light streak */}
-
             <motion.div
               aria-hidden="true"
               style={{
@@ -1203,29 +885,19 @@ export function Opening() {
             >
               <motion.div
                 initial={reduced ? false : { scaleX: 0, opacity: 0 }}
-                animate={{
-                  scaleX: 1,
-                  opacity: 0.8,
-                }}
-                transition={{
-                  delay: 1.6,
-                  duration: 1.4,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                animate={{ scaleX: 1, opacity: 0.8 }}
+                transition={{ delay: 1.6, duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   width: '100%',
                   height: '100%',
                   filter: 'blur(5px)',
                   mixBlendMode: 'screen',
-                  background:
-                    'linear-gradient(90deg, transparent, rgba(180,210,255,0.55) 50%, transparent)',
+                  background: 'linear-gradient(90deg, transparent, rgba(180,210,255,0.55) 50%, transparent)',
                 }}
               />
             </motion.div>
           </>
         )}
-
-        {/* accessible text and fallback */}
 
         <h1
           className="king"
@@ -1242,8 +914,7 @@ export function Opening() {
             letterSpacing: '0.04em',
             lineHeight: 1,
             color: 'transparent',
-            backgroundImage:
-              'linear-gradient(180deg,#ffffff 0%,#9aa3b2 38%,#e8edf5 52%,#6c7585 70%,#d6dce8 100%)',
+            backgroundImage: 'linear-gradient(180deg,#ffffff 0%,#9aa3b2 38%,#e8edf5 52%,#6c7585 70%,#d6dce8 100%)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
             opacity: entered && domFallbackVisible ? 1 : 0,
@@ -1253,22 +924,16 @@ export function Opening() {
           {brand}
         </h1>
 
-        {/* vignette */}
-
         <div
           aria-hidden="true"
           style={{
             position: 'absolute',
             inset: 0,
             pointerEvents: 'none',
-            background:
-              'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.5) 100%),' +
-              'linear-gradient(to bottom, transparent 75%, rgba(0,0,0,0.45))',
+            background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.5) 100%), linear-gradient(to bottom, transparent 75%, rgba(0,0,0,0.45))',
           }}
         />
       </motion.div>
-
-      {/* OPEN PROJECT gate: shown first, removed after the click, never returns */}
 
       <AnimatePresence>
         {!entered && (
@@ -1296,80 +961,7 @@ export function Opening() {
               overflow: 'hidden',
             }}
           >
-            {/* nebula dust (slow drift) */}
-
-            <motion.div
-              aria-hidden="true"
-              animate={
-                reduced
-                  ? undefined
-                  : { x: [0, -26, 0], y: [0, 16, 0], scale: [1.08, 1.15, 1.08] }
-              }
-              transition={{ duration: 60, ease: 'easeInOut', repeat: Infinity }}
-              style={{
-                position: 'absolute',
-                inset: '-8%',
-                pointerEvents: 'none',
-                willChange: 'transform',
-                transform: reduced ? 'scale(1.08)' : undefined,
-              }}
-            >
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'radial-gradient(ellipse 38% 34% at 4% 96%, rgba(38,64,128,0.42), transparent 70%),' +
-                    'radial-gradient(ellipse 30% 26% at 16% 88%, rgba(70,80,100,0.22), transparent 70%),' +
-                    'radial-gradient(ellipse 32% 40% at 98% 18%, rgba(60,72,96,0.38), transparent 70%),' +
-                    'radial-gradient(ellipse 26% 30% at 90% 62%, rgba(44,58,104,0.3), transparent 70%),' +
-                    'radial-gradient(ellipse 14% 16% at 94% 86%, rgba(70,130,255,0.32), transparent 70%),' +
-                    'radial-gradient(ellipse 30% 24% at 88% 100%, rgba(80,86,100,0.25), transparent 70%)',
-                }}
-              />
-
-              <svg
-                width="100%"
-                height="100%"
-                aria-hidden="true"
-                focusable="false"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  opacity: 0.62,
-                  WebkitMaskImage:
-                    'radial-gradient(ellipse 75% 70% at 50% 50%, transparent 38%, #000 100%)',
-                  maskImage:
-                    'radial-gradient(ellipse 75% 70% at 50% 50%, transparent 38%, #000 100%)',
-                }}
-              >
-                <defs>
-                  <filter
-                    id={`${fxId}-neb`}
-                    x="0"
-                    y="0"
-                    width="100%"
-                    height="100%"
-                    colorInterpolationFilters="sRGB"
-                  >
-                    <feTurbulence
-                      type="fractalNoise"
-                      baseFrequency="0.0035 0.005"
-                      numOctaves="4"
-                      seed="7"
-                    />
-                    <feColorMatrix
-                      type="matrix"
-                      values="0 0 0 0 0.45  0 0 0 0 0.55  0 0 0 0 0.8  0 0 0 1.9 -0.75"
-                    />
-                  </filter>
-                </defs>
-
-                <rect width="100%" height="100%" filter={`url(#${fxId}-neb)`} />
-              </svg>
-            </motion.div>
-
-            {/* stars */}
+            {/* Pure black space background. No smoke or nebula effects. */}
 
             <canvas
               ref={gateCanvasRef}
@@ -1383,8 +975,6 @@ export function Opening() {
               }}
             />
 
-            {/* floating editing icons */}
-
             {GATE_ICONS.map((ic, i) => {
               const dur = 10 + ((i * 1.7) % 5);
               const delay = 0.8 + i * 1.3;
@@ -1397,9 +987,7 @@ export function Opening() {
                     position: 'absolute',
                     left: `${ic.x}%`,
                     top: `${ic.y}%`,
-                    width: ic.wide
-                      ? 'clamp(4.2rem, 9.2vw, 8.4rem)'
-                      : 'clamp(2.1rem, 4.6vw, 4.2rem)',
+                    width: ic.wide ? 'clamp(4.2rem, 9.2vw, 8.4rem)' : 'clamp(2.1rem, 4.6vw, 4.2rem)',
                     aspectRatio: ic.wide ? '2.4 / 1' : '1 / 1',
                     transform: 'translate(-50%, -50%)',
                     pointerEvents: 'none',
@@ -1410,20 +998,10 @@ export function Opening() {
                     animate={
                       reduced
                         ? { opacity: 0.5 }
-                        : {
-                            opacity: [0, 0.7, 0.7, 0],
-                            y: [14, -14],
-                            rotate: [-4, 4],
-                          }
+                        : { opacity: [0, 0.7, 0.7, 0], y: [14, -14], rotate: [-4, 4] }
                     }
                     transition={{
-                      opacity: {
-                        duration: dur,
-                        times: [0, 0.18, 0.78, 1],
-                        ease: 'easeInOut',
-                        repeat: Infinity,
-                        delay,
-                      },
+                      opacity: { duration: dur, times: [0, 0.18, 0.78, 1], ease: 'easeInOut', repeat: Infinity, delay },
                       y: { duration: dur, ease: 'linear', repeat: Infinity, delay },
                       rotate: { duration: dur, ease: 'linear', repeat: Infinity, delay },
                     }}
@@ -1440,20 +1018,15 @@ export function Opening() {
               );
             })}
 
-            {/* vignette */}
-
             <div
               aria-hidden="true"
               style={{
                 position: 'absolute',
                 inset: 0,
                 pointerEvents: 'none',
-                background:
-                  'radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.55) 100%)',
+                background: 'radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.55) 100%)',
               }}
             />
-
-            {/* button + orbit */}
 
             <motion.div
               initial={reduced ? false : { opacity: 0, scale: 0.92 }}
@@ -1474,8 +1047,6 @@ export function Opening() {
                 fontSize: 'clamp(0.98rem, 2.1vw, 1.9rem)',
               }}
             >
-              {/* orbiting ring with comet (behind the button) */}
-
               <motion.svg
                 viewBox="0 0 1000 400"
                 aria-hidden="true"
@@ -1495,15 +1066,8 @@ export function Opening() {
                 }}
               >
                 <defs>
-                  <filter
-                    id={`${fxId}-glow`}
-                    x="-10%"
-                    y="-40%"
-                    width="120%"
-                    height="180%"
-                    colorInterpolationFilters="sRGB"
-                  >
-                    <feGaussianBlur stdDeviation="2.4" result="b" />
+                  <filter id={`${fxId}-glow`} x="-10%" y="-40%" width="120%" height="180%" colorInterpolationFilters="sRGB">
+                    <feGaussianBlur stdDeviation="1.3" result="b" />
                     <feMerge>
                       <feMergeNode in="b" />
                       <feMergeNode in="SourceGraphic" />
@@ -1512,13 +1076,7 @@ export function Opening() {
                 </defs>
 
                 <g transform="rotate(-9 500 200)" filter={`url(#${fxId}-glow)`}>
-                  <path
-                    d={ORBIT_PATH}
-                    pathLength="100"
-                    fill="none"
-                    stroke="rgba(90,160,255,0.3)"
-                    strokeWidth="1.2"
-                  />
+                  <path d={ORBIT_PATH} pathLength="100" fill="none" stroke="rgba(90,160,255,0.16)" strokeWidth="1" />
 
                   {COMET_LAYERS.map((c) => (
                     <path
@@ -1527,7 +1085,7 @@ export function Opening() {
                       pathLength="100"
                       fill="none"
                       stroke="#7fc4ff"
-                      strokeOpacity={c.o}
+                      strokeOpacity={c.o * 0.55}
                       strokeWidth={c.w}
                       strokeLinecap="round"
                       strokeDasharray={`${c.len} ${100 - c.len}`}
@@ -1546,30 +1104,23 @@ export function Opening() {
                   ))}
 
                   {!reduced && (
-                    <circle r="4.5" cx="0" cy="0" fill="#eaf7ff">
-                      <animateMotion
-                        dur="12s"
-                        repeatCount="indefinite"
-                        path={ORBIT_PATH}
-                      />
+                    <circle r="3" cx="0" cy="0" fill="#dceeff">
+                      <animateMotion dur="12s" repeatCount="indefinite" path={ORBIT_PATH} />
                     </circle>
                   )}
                 </g>
               </motion.svg>
 
               <motion.button
-                ref={enterBtnRef}
                 type="button"
                 aria-label="Open project"
                 onClick={() => setEntered(true)}
                 animate={reduced ? undefined : { y: [0, -9, 0] }}
-                transition={{
-                  y: { duration: 5.5, ease: 'easeInOut', repeat: Infinity },
-                }}
+                transition={{ y: { duration: 5.5, ease: 'easeInOut', repeat: Infinity } }}
                 whileHover={
                   reduced
                     ? undefined
-                    : { scale: 1.04, filter: 'brightness(1.12)', transition: { duration: 0.4 } }
+                    : { scale: 1.04, filter: 'brightness(1.04)', transition: { duration: 0.4 } }
                 }
                 whileTap={reduced ? undefined : { scale: 0.98, transition: { duration: 0.15 } }}
                 style={{
@@ -1581,6 +1132,7 @@ export function Opening() {
                   padding: 0,
                   margin: 0,
                   border: 0,
+                  borderRadius: '1.05em',
                   background: 'transparent',
                   color: '#ffffff',
                   cursor: 'pointer',
@@ -1591,24 +1143,23 @@ export function Opening() {
                   outlineOffset: '0.6em',
                 }}
               >
-                {/* outer glow */}
+                {/* Moderate blue outer glow */}
 
                 <motion.span
                   aria-hidden="true"
-                  animate={reduced ? undefined : { opacity: [0.7, 1, 0.7], scale: [1, 1.08, 1] }}
+                  animate={reduced ? undefined : { opacity: [0.55, 0.8, 0.55], scale: [1, 1.04, 1] }}
                   transition={{ duration: 4.5, ease: 'easeInOut', repeat: Infinity }}
                   style={{
                     position: 'absolute',
                     inset: '-22%',
                     borderRadius: '50%',
                     pointerEvents: 'none',
-                    background:
-                      'radial-gradient(ellipse at 50% 50%, rgba(30,120,255,0.55) 0%, rgba(20,90,255,0.22) 42%, transparent 70%)',
-                    filter: 'blur(14px)',
+                    background: 'radial-gradient(ellipse at 50% 50%, rgba(30,120,255,0.18) 0%, rgba(20,90,255,0.08) 42%, transparent 70%)',
+                    filter: 'blur(12px)',
                   }}
                 />
 
-                {/* button face */}
+                {/* Blue button face */}
 
                 <span
                   aria-hidden="true"
@@ -1619,28 +1170,27 @@ export function Opening() {
                     overflow: 'hidden',
                     pointerEvents: 'none',
                     background:
-                      'radial-gradient(ellipse 70% 60% at 22% 18%, rgba(90,200,255,0.5), transparent 70%),' +
-                      'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(110,215,255,0.4), transparent 70%),' +
-                      'linear-gradient(180deg, #1c8cff 0%, #1272ea 40%, #0a58d8 72%, #0b4fc4 100%)',
+                      'radial-gradient(ellipse 70% 60% at 22% 18%, rgba(90,200,255,0.22), transparent 70%),' +
+                      'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(110,215,255,0.18), transparent 70%),' +
+                      'linear-gradient(180deg, #1976c5 0%, #1263ad 40%, #0d5195 72%, #0a427e 100%)',
                     boxShadow:
-                      '0 0 2.6em rgba(30,120,255,0.55), 0 0 6em rgba(20,90,255,0.3), inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -1px 0 rgba(120,200,255,0.8), inset 0 0 1.2em rgba(120,200,255,0.32)',
+                      '0 0 1.2em rgba(30,120,255,0.25), 0 0 3em rgba(20,90,255,0.14), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(120,200,255,0.25), inset 0 0 0.7em rgba(120,200,255,0.12)',
                   }}
                 >
                   <span
                     style={{
                       position: 'absolute',
                       inset: 0,
-                      background:
-                        'linear-gradient(180deg, rgba(255,255,255,0.16) 0%, transparent 45%)',
+                      background: 'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, transparent 45%)',
                     }}
                   />
                 </span>
 
-                {/* top-edge highlight and light flare */}
+                {/* Subtle top-edge highlight */}
 
                 <motion.span
                   aria-hidden="true"
-                  animate={reduced ? undefined : { opacity: [0.75, 1, 0.75] }}
+                  animate={reduced ? undefined : { opacity: [0.4, 0.65, 0.4] }}
                   transition={{ duration: 3.6, ease: 'easeInOut', repeat: Infinity }}
                   style={{
                     position: 'absolute',
@@ -1649,8 +1199,7 @@ export function Opening() {
                     top: '-0.5em',
                     height: '1em',
                     pointerEvents: 'none',
-                    background:
-                      'radial-gradient(ellipse at 50% 50%, rgba(150,215,255,0.95) 0%, rgba(80,170,255,0.4) 30%, transparent 68%)',
+                    background: 'radial-gradient(ellipse at 50% 50%, rgba(150,215,255,0.38) 0%, rgba(80,170,255,0.16) 30%, transparent 68%)',
                     filter: 'blur(0.4em)',
                   }}
                 />
@@ -1662,14 +1211,11 @@ export function Opening() {
                     left: '8%',
                     right: '8%',
                     top: '-1px',
-                    height: 2,
+                    height: 1,
                     pointerEvents: 'none',
-                    background:
-                      'linear-gradient(90deg, transparent, rgba(215,240,255,0.95) 50%, transparent)',
+                    background: 'linear-gradient(90deg, transparent, rgba(215,240,255,0.45) 50%, transparent)',
                   }}
                 />
-
-                {/* plus + label */}
 
                 <span
                   style={{
@@ -1691,11 +1237,11 @@ export function Opening() {
                     focusable="false"
                     style={{
                       display: 'block',
-                      filter: 'drop-shadow(0 0 0.35em rgba(160,215,255,0.45))',
+                      filter: 'drop-shadow(0 0 0.2em rgba(160,215,255,0.3))',
                     }}
                   >
-                    <rect x="15" y="3" width="10" height="34" rx="3.2" fill="#e8f3ff" />
-                    <rect x="3" y="15" width="34" height="10" rx="3.2" fill="#e8f3ff" />
+                    <rect x="15" y="3" width="10" height="34" rx="3.2" fill="#d5e2f0" />
+                    <rect x="3" y="15" width="34" height="10" rx="3.2" fill="#d5e2f0" />
                   </svg>
 
                   <span
@@ -1706,7 +1252,7 @@ export function Opening() {
                       letterSpacing: '0.07em',
                       whiteSpace: 'nowrap',
                       textTransform: 'uppercase',
-                      textShadow: '0 1px 8px rgba(0,40,140,0.35)',
+                      textShadow: '0 1px 5px rgba(0,20,60,0.3)',
                     }}
                   >
                     Open Project
