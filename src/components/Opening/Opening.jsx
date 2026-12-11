@@ -424,12 +424,14 @@ const COMET_LAYERS = [
 const GATE_ICONS = [
   { name: 'clapper', x: 80, y: 14 },
   { name: 'play', x: 22, y: 18 },
+  { name: 'trim', x: 48, y: 13 },
   { name: 'sliders', x: 90, y: 52 },
   { name: 'color', x: 11, y: 76 },
   { name: 'crop', x: 84, y: 85 },
   { name: 'film', x: 12, y: 40 },
   { name: 'wave', x: 18, y: 89, wide: true },
   { name: 'export', x: 70, y: 90 },
+  { name: 'music', x: 49, y: 88 },
 ];
 
 function GateIcon({ name }) {
@@ -457,6 +459,27 @@ function GateIcon({ name }) {
           <path d="M16 11.5 L20 18 M25 9.7 L29 16.2 M34 8 L38 14.5" />
           <rect x="7" y="23" width="36" height="19" rx="2" />
           <path d="M7 30 H43" />
+        </svg>
+      );
+
+    case 'trim':
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="12" r="6" />
+          <circle cx="11" cy="36" r="6" />
+          <path d="M16 15 L40 36" />
+          <path d="M16 33 L40 12" />
+          <path d="M25 24 L40 24" />
+        </svg>
+      );
+
+    case 'music':
+      return (
+        <svg {...common}>
+          <path d="M20 33 V9 L40 5 V29" />
+          <path d="M20 15 L40 11" />
+          <ellipse cx="13" cy="34" rx="7" ry="5" transform="rotate(-15 13 34)" />
+          <ellipse cx="33" cy="30" rx="7" ry="5" transform="rotate(-15 33 30)" />
         </svg>
       );
 
@@ -961,8 +984,6 @@ export function Opening() {
               overflow: 'hidden',
             }}
           >
-            {/* Pure black space background. No smoke or nebula effects. */}
-
             <canvas
               ref={gateCanvasRef}
               aria-hidden="true"
@@ -975,48 +996,72 @@ export function Opening() {
               }}
             />
 
-            {GATE_ICONS.map((ic, i) => {
-              const dur = 10 + ((i * 1.7) % 5);
-              const delay = 0.8 + i * 1.3;
+            
+{GATE_ICONS.map((ic, i) => {
+  const dur = 9 + (i % 4) * 1.5;
+  const delay = i * 0.8;
 
-              return (
-                <div
-                  key={ic.name}
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: `${ic.x}%`,
-                    top: `${ic.y}%`,
-                    width: ic.wide ? 'clamp(4.2rem, 9.2vw, 8.4rem)' : 'clamp(2.1rem, 4.6vw, 4.2rem)',
-                    aspectRatio: ic.wide ? '2.4 / 1' : '1 / 1',
-                    transform: 'translate(-50%, -50%)',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <motion.div
-                    initial={false}
-                    animate={
-                      reduced
-                        ? { opacity: 0.5 }
-                        : { opacity: [0, 0.7, 0.7, 0], y: [14, -14], rotate: [-4, 4] }
-                    }
-                    transition={{
-                      opacity: { duration: dur, times: [0, 0.18, 0.78, 1], ease: 'easeInOut', repeat: Infinity, delay },
-                      y: { duration: dur, ease: 'linear', repeat: Infinity, delay },
-                      rotate: { duration: dur, ease: 'linear', repeat: Infinity, delay },
-                    }}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      color: 'rgba(205,215,230,0.62)',
-                      opacity: reduced ? 0.5 : 0,
-                    }}
-                  >
-                    <GateIcon name={ic.name} />
-                  </motion.div>
-                </div>
-              );
-            })}
+  return (
+    <div
+      key={ic.name}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        left: `${ic.x}%`,
+        top: `${ic.y}%`,
+        width: ic.wide
+          ? 'clamp(4.2rem, 9.2vw, 8.4rem)'
+          : 'clamp(2.1rem, 4.6vw, 4.2rem)',
+        aspectRatio: ic.wide ? '2.4 / 1' : '1 / 1',
+        transform: 'translate(-50%, -50%)',
+        pointerEvents: 'none',
+        zIndex: 2,
+      }}
+    >
+      <motion.div
+        initial={false}
+        animate={
+          reduced
+            ? { opacity: 0.72 }
+            : {
+                opacity: [0, 0.75, 0.75, 0],
+                y: [14, -14],
+                rotate: [-3, 3],
+              }
+        }
+        transition={{
+          opacity: {
+            duration: dur,
+            times: [0, 0.2, 0.75, 1],
+            ease: 'easeInOut',
+            repeat: Infinity,
+            delay,
+          },
+          y: {
+            duration: dur,
+            ease: 'linear',
+            repeat: Infinity,
+            delay,
+          },
+          rotate: {
+            duration: dur * 1.2,
+            ease: 'easeInOut',
+            repeat: Infinity,
+            delay,
+          },
+        }}
+        style={{
+          width: '100%',
+          height: '100%',
+          color: 'rgba(220,230,245,0.85)',
+          filter: 'drop-shadow(0 0 7px rgba(130,175,255,0.2))',
+        }}
+      >
+        <GateIcon name={ic.name} />
+      </motion.div>
+    </div>
+  );
+})}
 
             <div
               aria-hidden="true"
@@ -1024,7 +1069,8 @@ export function Opening() {
                 position: 'absolute',
                 inset: 0,
                 pointerEvents: 'none',
-                background: 'radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.55) 100%)',
+                zIndex: 3,
+                background: 'radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.38) 100%)',
               }}
             />
 
@@ -1044,6 +1090,7 @@ export function Opening() {
               transition={{ duration: 1.4, ease: GATE_EASE }}
               style={{
                 position: 'relative',
+                zIndex: 4,
                 fontSize: 'clamp(0.98rem, 2.1vw, 1.9rem)',
               }}
             >
@@ -1143,8 +1190,6 @@ export function Opening() {
                   outlineOffset: '0.6em',
                 }}
               >
-                {/* Moderate blue outer glow */}
-
                 <motion.span
                   aria-hidden="true"
                   animate={reduced ? undefined : { opacity: [0.55, 0.8, 0.55], scale: [1, 1.04, 1] }}
@@ -1158,8 +1203,6 @@ export function Opening() {
                     filter: 'blur(12px)',
                   }}
                 />
-
-                {/* Blue button face */}
 
                 <span
                   aria-hidden="true"
@@ -1185,8 +1228,6 @@ export function Opening() {
                     }}
                   />
                 </span>
-
-                {/* Subtle top-edge highlight */}
 
                 <motion.span
                   aria-hidden="true"
